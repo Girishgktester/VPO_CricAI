@@ -1,0 +1,17 @@
+- Prefers simple, beginner-friendly, readable solutions that make the underlying code and concepts easy to understand; favors minimal changes that preserve existing architecture and extend/reuse current tools over rewrites or parallel abstractions. Confidence: 0.95
+- When multiple output formats or approaches are acceptable, prefers the assistant to choose the simplest practical option rather than ask them to decide. Confidence: 0.86
+- When requesting UI work, prefers a visually polished, attractive interface over default or bare styling, with clearly readable, high-contrast text—especially in input fields. Confidence: 0.93
+- Prefers user-facing features to feel approachable, using friendly, playful copy and clear guidance; appreciates humorous, context-specific loading messages during waits. Confidence: 0.92
+- For beginner SQLite projects, prefers straightforward SQL with Python’s built-in `sqlite3` over an ORM such as SQLAlchemy. Confidence: 0.9
+- Prefers staged workflows: inspect existing data/schema and present plans before implementation, get approval at key gates, and make the basic flow work before adding features one at a time; when learning a new technique, start with an easy, small data source and increase complexity gradually. Confidence: 0.95
+- Prefers non-destructive handling of existing data sources, keeping originals unchanged. Confidence: 0.9
+- For structured factual queries, prefers querying the underlying database directly rather than using RAG; reserve RAG for relevant unstructured information. Confidence: 0.9
+- Is interested in hands-on practice learning RAG using their own project data. Confidence: 0.85
+- For LLM features that summarize structured data, prefers calculations to be done deterministically in code and responses grounded strictly in retrieved/tool-returned facts, without inventing missing information. Confidence: 0.95
+- When asking to verify or explore an app—especially a conversational feature—prefers concrete steps or example prompts to try. Confidence: 0.9
+- For player-focused AI features, prefers comprehensive profiles covering every player-stat category the data supports, rather than batting statistics alone. Confidence: 0.95
+- Expects the cricket assistant to answer natural-language leaderboard questions for recorded statistics, including bowling extras such as wides. Confidence: 0.88
+- For data-driven rankings or recommendations, prefers multi-factor, explainable scoring that accounts for sample size/reliability rather than sorting by a single metric, and expects results to stay within the user's explicitly selected candidate set. Confidence: 0.95
+- Prefers roster and selection UIs to show repeated guest records as a single option rather than listing duplicates. Confidence: 0.85
+- For this project, prefers using the `gpt-6-luna` model. Confidence: 0.9
+- For scorecard/chatbot exploration, prefers example prompts that elicit contextual analysis, comparisons, patterns, and evidence-based interpretation rather than static score lookups; examples should cover multiple players rather than repeatedly centering on one, and should begin with one or two basic questions before progressing to deeper analysis. Confidence: 0.9

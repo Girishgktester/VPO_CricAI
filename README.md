@@ -1,0 +1,60 @@
+# VPO CricAI V1
+
+A small, beginner-friendly cricket assistant. Streamlit collects a question, a LangChain agent chooses one of four Python tools, and each tool runs a read-only SQL query against the existing SQLite database. The LLM summarizes the database results; it should not invent cricket statistics.
+
+## Requirements
+
+- Python 3.10 or newer
+- An OpenAI API key
+- The existing SQLite cricket database
+
+## Setup
+
+1. Open a terminal in this folder and create a virtual environment:
+
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+   On macOS or Linux, activate it with `source .venv/bin/activate`.
+
+2. Install the packages:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. Copy `.env.example` to `.env`, then edit the values:
+
+   ```text
+   OPENAI_API_KEY=your_actual_openai_api_key
+   DATABASE_PATH=C:/path/to/your/cricket.db
+   ```
+
+   Use an absolute path to the existing database. The app opens it read-only and does not copy or modify it.
+
+4. Start the chat app:
+
+   ```bash
+   streamlit run app.py
+   ```
+
+## Example questions
+
+- Who scored the most runs?
+- What was the latest match and its score?
+- What was the score of match 10?
+- How many runs did Rahul score?
+- Who are the top five scorers?
+
+Player lookup uses an exact, case-insensitive name. If it cannot find that name, the tool suggests similar names where available. Match lookup searches for a partial match name and can show more than one matching match.
+
+## How the files work
+
+- `database.py` reads `DATABASE_PATH` and runs parameterized SQL using Python's built-in `sqlite3`.
+- `tools.py` defines the four LangChain tools and handles missing results.
+- `agent.py` builds a tool-calling LangChain agent using `gpt-4o-mini`.
+- `app.py` displays the chat interface and conversation history in Streamlit.
+
+The tools ignore matches marked `deleted`. Top scorers and player totals use batting-card run totals and aggregate across the remaining matches.
