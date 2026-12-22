@@ -74,3 +74,4 @@ pytest deepeval_tests
 
 The tests require `OPENAI_API_KEY` because DeepEval uses a judge model. They cover
 answer relevance and faithfulness against explicit cricket-data contexts.
+"# VPO_CricAI" 
