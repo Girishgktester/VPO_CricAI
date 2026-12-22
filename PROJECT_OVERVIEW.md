@@ -252,7 +252,7 @@ Tests mock `run_query` in many cases so they do not require the external databas
 - Database and external-service failures may affect chat and team features differently.
 - Leaderboards and rate categories may have minimum-sample rules implemented in SQL/tool formatting.
 - The team builder is based on historical/relative scores and missing categories remain unscored.
-- `.deepeval` is present as a directory, but no project-specific DeepEval configuration or test files were found in the visible top level.
+- Optional runtime DeepEval answer-relevancy and faithfulness validation is available behind `DEEPEVAL_VALIDATION_ENABLED=true`; project-specific DeepEval pytest cases are in `deepeval_tests/`.
 - `.commandcode/taste/taste.md` contains repository/user coding preferences, not application runtime code.
 
 ## Developer Preferences
