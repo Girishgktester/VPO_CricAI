@@ -30,9 +30,14 @@ A small, beginner-friendly cricket assistant. Streamlit collects a question, a L
    ```text
    OPENAI_API_KEY=your_actual_openai_api_key
    DATABASE_PATH=C:/path/to/your/cricket.db
+   DEEPEVAL_VALIDATION_ENABLED=false
    ```
 
    Use an absolute path to the existing database. The app opens it read-only and does not copy or modify it.
+   Set `DEEPEVAL_VALIDATION_ENABLED=true` to run optional answer-relevancy and
+   faithfulness checks after agent responses. DeepEval uses retrieved tool output
+   as context and adds a pass/review status to chat responses; it does not replace
+   or rewrite the answer.
 
 4. Start the chat app:
 
@@ -58,3 +63,14 @@ Player lookup uses an exact, case-insensitive name. If it cannot find that name,
 - `app.py` displays the chat interface and conversation history in Streamlit.
 
 The tools ignore matches marked `deleted`. Top scorers and player totals use batting-card run totals and aggregate across the remaining matches.
+
+## DeepEval tests
+
+Run the project-specific DeepEval tests with:
+
+```bash
+pytest deepeval_tests
+```
+
+The tests require `OPENAI_API_KEY` because DeepEval uses a judge model. They cover
+answer relevance and faithfulness against explicit cricket-data contexts.

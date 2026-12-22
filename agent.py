@@ -6,6 +6,7 @@ from langchain.agents import AgentExecutor, create_tool_calling_agent
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_openai import ChatOpenAI
 
+from deepeval_validation import validate_answer, validation_enabled
 from tools import cricket_tools
 
 load_dotenv()
@@ -96,11 +97,25 @@ def ask_cricket_agent(question, conversation_history=None):
             )
 
         tool_names = []
+        retrieval_context = []
         for step in result.get("intermediate_steps", []):
             action = step[0]
             tool_name = getattr(action, "tool", None)
             if tool_name and tool_name not in tool_names:
                 tool_names.append(tool_name)
+            if len(step) > 1:
+                observation = step[1]
+                if isinstance(observation, str):
+                    retrieval_context.append(observation)
+                elif isinstance(observation, (dict, list)):
+                    retrieval_context.append(str(observation))
+
+        if validation_enabled():
+            validation_results = validate_answer(question, output, retrieval_context)
+            if validation_results:
+                passed = all(result["success"] for result in validation_results)
+                validation_status = "passed" if passed else "needs review"
+                output = f"{output}\n\n**DeepEval validation:** {validation_status}"
 
         if tool_names:
             return f"{output}\n\n**Database tools used:** {', '.join(tool_names)}"
