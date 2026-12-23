@@ -174,7 +174,7 @@ st.markdown(
 
     .block-container {
         max-width: 1180px;
-        padding: 1.1rem 2.25rem 7.5rem;
+        padding: 0.55rem 2.25rem 7.5rem;
     }
 
     [data-testid="stSidebar"] {
@@ -202,7 +202,7 @@ st.markdown(
         min-height: 74px;
         padding: 12px 16px;
         border-bottom: 1px solid var(--line);
-        margin-bottom: 18px;
+        margin-bottom: 12px;
         border: 1px solid var(--line);
         border-radius: 18px;
         background:
