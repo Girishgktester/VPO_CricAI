@@ -4,3 +4,8 @@
  secondaryBackgroundColor = "#111917"
  textColor = "#EDF2EB"
  font = "sans serif"
+
+[server]
+headless = true
+enableCORS = false
+enableXsrfProtection = true
