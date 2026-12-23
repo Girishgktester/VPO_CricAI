@@ -890,7 +890,7 @@ def ask_for_comparison():
     )
 
 
-if not st.session_state.messages:
+if page == "__never_show_welcome_on_chat__" and not st.session_state.messages:
     st.markdown('<h1 class="welcome-title">Cricket, ask naturally.</h1>', unsafe_allow_html=True)
     st.markdown(
         '<p class="welcome-copy">Ask about matches, player profiles, rankings, or balanced teams.</p>',
