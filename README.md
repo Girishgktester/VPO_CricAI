@@ -45,6 +45,24 @@ A small, beginner-friendly cricket assistant. Streamlit collects a question, a L
    streamlit run app.py
    ```
 
+## Deployment
+
+The repository is ready for Streamlit Community Cloud:
+
+1. Sign in to Streamlit Community Cloud and create a new app from
+   `Girishgktester/VPO_CricAI`.
+2. Select `main` as the branch and `app.py` as the main file.
+3. Add the required runtime values under **App settings → Secrets**, using the
+   names from `.env.example` (such as `OPENAI_API_KEY` and `DATABASE_PATH`).
+4. Ensure the configured database is available to the deployment environment;
+   a machine-local `DATABASE_PATH` will not be accessible from a hosted server.
+
+For a local production-style run:
+
+```powershell
+streamlit run app.py --server.address 0.0.0.0 --server.port 8765
+```
+
 ## Example questions
 
 - Who scored the most runs?
