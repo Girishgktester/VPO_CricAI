@@ -868,63 +868,6 @@ if "suggested_question" not in st.session_state:
     st.session_state.suggested_question = None
 
 
-def choose_question(question):
-    st.session_state.suggested_question = question
-
-
-def ask_for_profile():
-    st.session_state.messages.append(
-        {
-            "role": "assistant",
-            "content": "Which player profile do you want? Please enter a player name.",
-        }
-    )
-
-
-def ask_for_comparison():
-    st.session_state.messages.append(
-        {
-            "role": "assistant",
-            "content": "Which players should I compare? Please enter two or more names separated by commas.",
-        }
-    )
-
-
-if page == "__never_show_welcome_on_chat__" and not st.session_state.messages:
-    st.markdown('<h1 class="welcome-title">Cricket, ask naturally.</h1>', unsafe_allow_html=True)
-    st.markdown(
-        '<p class="welcome-copy">Ask about matches, player profiles, rankings, or balanced teams.</p>',
-        unsafe_allow_html=True,
-    )
-    st.markdown('<p class="starter-label">Try a conversation starter</p>', unsafe_allow_html=True)
-    starter_categories = {
-        "Matches": ("What was the latest match score?", "Show the batting scorecard for the latest match"),
-        "Leaderboards": ("Who are the top five scorers?", "Show the top five wicket takers"),
-    }
-    for category, questions in starter_categories.items():
-        with st.expander(category, expanded=False):
-            for question_text in questions:
-                st.button(
-                    question_text,
-                    key=f"suggestion_{question_text}",
-                    use_container_width=True,
-                    on_click=choose_question,
-                    args=(question_text,),
-                )
-    with st.expander("Players", expanded=False):
-        st.button(
-            "Ask for a player profile",
-            key="ask_for_player_profile",
-            use_container_width=True,
-            on_click=ask_for_profile,
-        )
-        st.button(
-            "Compare players",
-            key="ask_for_player_comparison",
-            use_container_width=True,
-            on_click=ask_for_comparison,
-        )
-
 with st.expander("🏏 Build balanced teams", expanded=(page == "Team Builder")):
     st.markdown(
         '<div class="team-intro">'
