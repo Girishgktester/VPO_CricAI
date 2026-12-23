@@ -706,10 +706,59 @@ st.markdown(
 
     [data-testid="stChatInput"] {
         transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+        border: 2px solid var(--green) !important;
+        box-shadow: 0 12px 44px rgba(185, 220, 69, 0.16), 0 12px 38px rgba(0, 0, 0, 0.28) !important;
     }
 
     [data-testid="stChatInput"]:focus-within {
         transform: translateY(-1px);
+    }
+
+    [data-testid="stColumn"]:has(.chat-workspace-marker) {
+        padding: 14px;
+        border: 1px solid #53633e;
+        border-radius: 18px;
+        background:
+            radial-gradient(circle at 8% 0%, rgba(185, 220, 69, 0.09), transparent 30%),
+            var(--paper-raised);
+        box-shadow: 0 18px 52px rgba(0, 0, 0, 0.22);
+    }
+
+    .chat-workspace-marker {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: -2px 0 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--line);
+        color: var(--ink);
+        font-size: 0.78rem;
+        font-weight: 850;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .chat-workspace-marker::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 12px rgba(185, 220, 69, 0.72);
+    }
+
+    .welcome-title {
+        margin-top: 4px;
+        margin-bottom: 4px;
+        font-size: clamp(1.65rem, 3vw, 2.35rem) !important;
+    }
+
+    .welcome-copy {
+        margin-bottom: 12px !important;
+    }
+
+    .starter-label {
+        margin-bottom: 6px;
     }
 
     [data-testid="stSpinner"] {
@@ -853,7 +902,7 @@ if not st.session_state.messages:
         "Leaderboards": ("Who are the top five scorers?", "Show the top five wicket takers"),
     }
     for category, questions in starter_categories.items():
-        with st.expander(category, expanded=(category == "Matches")):
+        with st.expander(category, expanded=False):
             for question_text in questions:
                 st.button(
                     question_text,
@@ -862,7 +911,7 @@ if not st.session_state.messages:
                     on_click=choose_question,
                     args=(question_text,),
                 )
-    with st.expander("Players"):
+    with st.expander("Players", expanded=False):
         st.button(
             "Ask for a player profile",
             key="ask_for_player_profile",
@@ -1070,6 +1119,10 @@ def parse_assistant_metadata(content):
 chat_col, context_col = st.columns([3.15, 1], gap="large")
 
 with chat_col:
+    st.markdown(
+        '<div class="chat-workspace-marker">Conversation workspace</div>',
+        unsafe_allow_html=True,
+    )
     for message_index, message in enumerate(st.session_state.messages):
         if message["role"] == "user":
             with st.chat_message("user"):
