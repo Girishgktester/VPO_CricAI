@@ -8,6 +8,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from agent import ask_cricket_agent, format_conversation_history
+from database import get_connection
 from team_data import get_group_players, get_groups, get_player_team_stats
 from team_generator import generate_balanced_teams, validate_team_counts
 
@@ -133,7 +134,16 @@ if chat_text:
 if page == "Data & status":
     st.title("Data & status")
     database_path = os.getenv("DATABASE_PATH")
-    st.write("Database configured:", "Yes" if database_path else "No")
+    database_status = "No"
+    if database_path:
+        try:
+            connection = get_connection()
+            connection.execute("SELECT 1").fetchone()
+            connection.close()
+            database_status = "Yes"
+        except Exception:
+            database_status = "Configured, but unavailable"
+    st.write("Database configured and accessible:", database_status)
     st.write("OpenAI API key configured:", "Yes" if os.getenv("OPENAI_API_KEY") else "No")
     st.info("CricAI uses the configured SQLite database and does not modify it.")
     st.stop()
@@ -897,10 +907,17 @@ with st.expander("🏏 Build balanced teams", expanded=(page == "Team Builder"))
                 st.info("This group has no active players available.")
             else:
                 st.markdown('<p class="team-step-label">2 · Select who’s available</p>', unsafe_allow_html=True)
-                player_by_label = {
-                    f"{player['name']}" + (" · guest" if player["is_guest"] else ""): player
-                    for player in available_players
-                }
+                player_by_label = {}
+                used_labels = set()
+                for player in available_players:
+                    base_label = f"{player['name']}" + (" · guest" if player["is_guest"] else "")
+                    label = base_label
+                    suffix = 2
+                    while label in used_labels:
+                        label = f"{base_label} ({suffix})"
+                        suffix += 1
+                    used_labels.add(label)
+                    player_by_label[label] = player
                 selected_player_labels = st.multiselect(
                     "Available players",
                     list(player_by_label),
@@ -1121,6 +1138,8 @@ with chat_col:
     )
     if question is None:
         question = st.session_state.suggested_question
+    if isinstance(question, str):
+        question = question.strip()
 
     if question:
         st.session_state.suggested_question = None

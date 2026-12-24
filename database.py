@@ -19,16 +19,26 @@ def get_connection():
         raise FileNotFoundError(f"Database file was not found: {path}")
 
     database_uri = f"file:{quote(path.as_posix(), safe='/:')}?mode=ro"
-    connection = sqlite3.connect(database_uri, uri=True)
-    connection.row_factory = sqlite3.Row
-    return connection
+    try:
+        connection = sqlite3.connect(database_uri, uri=True, timeout=5)
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA query_only = ON")
+        return connection
+    except sqlite3.Error as error:
+        raise RuntimeError(f"Could not open the SQLite database at {path}: {error}") from error
 
 
 def run_query(sql, parameters=()):
     """Run a read-only query and return rows as dictionaries."""
-    connection = get_connection()
+    try:
+        connection = get_connection()
+    except (ValueError, FileNotFoundError, RuntimeError):
+        raise
+
     try:
         rows = connection.execute(sql, parameters).fetchall()
         return [dict(row) for row in rows]
+    except sqlite3.Error as error:
+        raise RuntimeError(f"Database query failed: {error}") from error
     finally:
         connection.close()
