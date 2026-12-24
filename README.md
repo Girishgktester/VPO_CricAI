@@ -30,10 +30,12 @@ A small, beginner-friendly cricket assistant. Streamlit collects a question, a L
    ```text
    OPENAI_API_KEY=your_actual_openai_api_key
    DATABASE_PATH=C:/path/to/your/cricket.db
+   OPENAI_MODEL=gpt-6-luna
    DEEPEVAL_VALIDATION_ENABLED=false
    ```
 
    Use an absolute path to the existing database. The app opens it read-only and does not copy or modify it.
+   `OPENAI_MODEL` is optional and defaults to `gpt-6-luna` when omitted.
    Set `DEEPEVAL_VALIDATION_ENABLED=true` to run optional answer-relevancy and
    faithfulness checks after agent responses. DeepEval uses retrieved tool output
    as context and adds a pass/review status to chat responses; it does not replace
@@ -77,7 +79,7 @@ Player lookup uses an exact, case-insensitive name. If it cannot find that name,
 
 - `database.py` reads `DATABASE_PATH` and runs parameterized SQL using Python's built-in `sqlite3`.
 - `tools.py` defines the four LangChain tools and handles missing results.
-- `agent.py` builds a tool-calling LangChain agent using `gpt-4o-mini`.
+- `agent.py` builds a tool-calling LangChain agent using `OPENAI_MODEL` (default: `gpt-6-luna`).
 - `app.py` displays the chat interface and conversation history in Streamlit.
 
 The tools ignore matches marked `deleted`. Top scorers and player totals use batting-card run totals and aggregate across the remaining matches.
