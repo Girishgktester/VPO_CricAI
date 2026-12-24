@@ -19,7 +19,8 @@ def create_cricket_agent():
     if not os.getenv("OPENAI_API_KEY"):
         raise ValueError("OPENAI_API_KEY is not set in the .env file.")
 
-    model = ChatOpenAI(model="gpt-6-luna", use_responses_api=True, timeout=30)
+    model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+    model = ChatOpenAI(model=model_name, use_responses_api=True, timeout=30)
     prompt = ChatPromptTemplate.from_messages(
         [
             (
@@ -75,26 +76,45 @@ def format_conversation_history(messages):
 
     lines = []
     for message in messages[-6:]:
-        role = "User" if message["role"] == "user" else "Assistant"
-        lines.append(f"{role}: {message['content']}")
+        if not isinstance(message, dict):
+            continue
+        content = message.get("content")
+        if not isinstance(content, str) or not content.strip():
+            continue
+        role = "User" if message.get("role") == "user" else "Assistant"
+        lines.append(f"{role}: {content.strip()}")
+    if not lines:
+        return "No previous conversation."
     return "\n".join(lines)
 
 
 def ask_cricket_agent(question, conversation_history=None):
     """Send one question to the agent and return its answer."""
+    if not isinstance(question, str) or not question.strip():
+        return "Please enter a question."
+
     try:
         result = create_cricket_agent().invoke(
             {
-                "input": question,
+                "input": question.strip(),
                 "conversation_history": conversation_history or "No previous conversation.",
             }
         )
         output = result["output"]
         if isinstance(output, list):
-            output = "\n".join(
-                block["text"] for block in output
-                if isinstance(block, dict) and block.get("type") == "text"
-            )
+            text_blocks = []
+            for block in output:
+                if isinstance(block, str):
+                    text_blocks.append(block)
+                elif isinstance(block, dict) and isinstance(block.get("text"), str):
+                    text_blocks.append(block["text"])
+            output = "\n".join(text_blocks)
+        elif isinstance(output, str):
+            output = output.strip()
+        else:
+            output = str(output)
+        if not output:
+            return "The model returned an empty answer. Please try again."
 
         tool_names = []
         retrieval_context = []
@@ -111,11 +131,15 @@ def ask_cricket_agent(question, conversation_history=None):
                     retrieval_context.append(str(observation))
 
         if validation_enabled():
-            validation_results = validate_answer(question, output, retrieval_context)
-            if validation_results:
-                passed = all(result["success"] for result in validation_results)
-                validation_status = "passed" if passed else "needs review"
-                output = f"{output}\n\n**DeepEval validation:** {validation_status}"
+            try:
+                validation_results = validate_answer(question, output, retrieval_context)
+                if validation_results:
+                    passed = all(result["success"] for result in validation_results)
+                    validation_status = "passed" if passed else "needs review"
+                    output = f"{output}\n\n**DeepEval validation:** {validation_status}"
+            except Exception:
+                logger.exception("DeepEval validation could not complete")
+                output = f"{output}\n\n**DeepEval validation:** unavailable"
 
         if tool_names:
             return f"{output}\n\n**Database tools used:** {', '.join(tool_names)}"
