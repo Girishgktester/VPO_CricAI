@@ -22,6 +22,10 @@ class TeamCountTests(unittest.TestCase):
         self.assertIn("at least 2 teams", validate_team_counts(2, 1, 2))
         self.assertIn("at least 1 player", validate_team_counts(2, 2, 0))
 
+    def test_rejects_non_numeric_and_fractional_counts(self):
+        self.assertIn("must be a number", validate_team_counts("many", 2, 5))
+        self.assertIn("whole number", validate_team_counts(10.5, 2, 5))
+
 
 class TeamScoringTests(unittest.TestCase):
     def setUp(self):
@@ -107,6 +111,25 @@ class TeamScoringTests(unittest.TestCase):
     def test_rejects_incomplete_rosters(self):
         with self.assertRaisesRegex(ValueError, "exactly 4"):
             generate_balanced_teams(self.players, 2, 2)
+
+    def test_rejects_duplicate_player_ids(self):
+        duplicate = [{**self.players[0]}, {**self.players[1], "id": self.players[0]["id"]}]
+        with self.assertRaisesRegex(ValueError, "duplicate IDs"):
+            score_players(duplicate)
+
+    def test_mixed_string_and_integer_ids_sort_deterministically(self):
+        players = [
+            {**self.players[0], "id": "10"},
+            {**self.players[1], "id": 2},
+            {**self.players[2], "id": "2"},
+        ]
+        teams = generate_balanced_teams(players, 3, 1)
+        self.assertEqual(
+            sorted(
+                (str(player["id"]) for team in teams for player in team["players"])
+            ),
+            sorted(str(player["id"]) for player in players),
+        )
 
 
 if __name__ == "__main__":

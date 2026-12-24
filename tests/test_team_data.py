@@ -32,6 +32,12 @@ class TeamDataTests(unittest.TestCase):
             self.assertEqual(get_player_team_stats(3, []), [])
         query.assert_not_called()
 
+    def test_invalid_selected_player_ids_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            get_player_team_stats(3, [True])
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            get_player_team_stats(3, ["not-an-id"])
+
     def test_player_stats_query_uses_only_selected_group_and_source_ids(self):
         with patch("team_data.run_query", return_value=[]) as query:
             get_player_team_stats(3, [9, [12, 13]])
