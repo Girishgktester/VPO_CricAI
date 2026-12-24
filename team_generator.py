@@ -1,4 +1,5 @@
 from statistics import mean
+import math
 
 
 STAT_KEYS = (
@@ -15,6 +16,19 @@ STAT_KEYS = (
 
 def validate_team_counts(selected_count, team_count, players_per_team):
     """Return an error when selected players do not exactly fill the teams."""
+    for label, value in (
+        ("Selected player count", selected_count),
+        ("Team count", team_count),
+        ("Players per team", players_per_team),
+    ):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            return f"{label} must be a number."
+        if isinstance(value, float) and not value.is_integer():
+            return f"{label} must be a whole number."
+
+    selected_count = int(selected_count)
+    team_count = int(team_count)
+    players_per_team = int(players_per_team)
     if team_count < 2:
         return "Choose at least 2 teams."
     if players_per_team < 1:
@@ -77,6 +91,12 @@ def score_players(players):
     if not players:
         return []
 
+    ids = [player.get("id") for player in players]
+    if any(player_id is None for player_id in ids):
+        raise ValueError("Every player needs a unique ID.")
+    if len(set(ids)) != len(ids):
+        raise ValueError("The selected player list contains duplicate IDs.")
+
     metrics = {
         key: _percentile_ratings(players, key, lower_is_better=(key == "bowling_economy"))
         for key in STAT_KEYS
@@ -131,7 +151,12 @@ def generate_balanced_teams(players, team_count, players_per_team):
     scored = score_players(players)
     ordered = sorted(
         scored,
-        key=lambda player: (-player["overall_strength"], player["name"].casefold(), player["id"]),
+        key=lambda player: (
+            -player["overall_strength"],
+            player["name"].casefold(),
+            str(type(player["id"]).__name__),
+            str(player["id"]),
+        ),
     )
     for player in ordered:
         eligible_teams = [

@@ -38,6 +38,13 @@ def get_player_team_stats(group_id, player_ids):
             flattened_ids.extend(player_id)
         else:
             flattened_ids.append(player_id)
+    flattened_ids = list(dict.fromkeys(flattened_ids))
+    if not flattened_ids or any(isinstance(value, bool) or not isinstance(value, (int, str)) for value in flattened_ids):
+        raise ValueError("Selected player IDs are invalid.")
+    try:
+        flattened_ids = [int(value) for value in flattened_ids]
+    except (TypeError, ValueError) as error:
+        raise ValueError("Selected player IDs are invalid.") from error
     placeholders = ", ".join("?" for _ in flattened_ids)
     return run_query(
         f"""
