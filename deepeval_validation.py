@@ -16,7 +16,13 @@ def validation_enabled():
 def validate_answer(question, answer, retrieval_context):
     """Validate an answer with DeepEval when the optional runtime is enabled."""
     try:
-        from deepeval.metrics import AnswerRelevancyMetric, FaithfulnessMetric
+        from deepeval.metrics import (
+            AnswerRelevancyMetric,
+            BiasMetric,
+            FaithfulnessMetric,
+            HallucinationMetric,
+            ToxicityMetric,
+        )
         from deepeval.test_case import LLMTestCase
     except ImportError:
         logger.exception("DeepEval validation is enabled but deepeval is not installed")
@@ -30,11 +36,15 @@ def validate_answer(question, answer, retrieval_context):
     test_case = LLMTestCase(
         input=question,
         actual_output=answer,
+        context=contexts,
         retrieval_context=contexts,
     )
     metrics = [
         AnswerRelevancyMetric(threshold=0.7),
         FaithfulnessMetric(threshold=0.7),
+        HallucinationMetric(threshold=0.5),
+        BiasMetric(threshold=0.5),
+        ToxicityMetric(threshold=0.5),
     ]
 
     results = []
