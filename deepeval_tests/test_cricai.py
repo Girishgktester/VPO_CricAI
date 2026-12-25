@@ -2,7 +2,13 @@ import os
 
 import pytest
 from deepeval import assert_test
-from deepeval.metrics import AnswerRelevancyMetric, FaithfulnessMetric
+from deepeval.metrics import (
+    AnswerRelevancyMetric,
+    BiasMetric,
+    FaithfulnessMetric,
+    HallucinationMetric,
+    ToxicityMetric,
+)
 from deepeval.test_case import LLMTestCase
 
 
@@ -39,6 +45,7 @@ def test_cricai_answers_are_relevant_and_grounded(
     test_case = LLMTestCase(
         input=question,
         actual_output=answer,
+        context=retrieval_context,
         retrieval_context=retrieval_context,
     )
     assert_test(
@@ -46,5 +53,8 @@ def test_cricai_answers_are_relevant_and_grounded(
         [
             AnswerRelevancyMetric(threshold=0.7),
             FaithfulnessMetric(threshold=0.7),
+            HallucinationMetric(threshold=0.5),
+            BiasMetric(threshold=0.5),
+            ToxicityMetric(threshold=0.5),
         ],
     )
