@@ -36,10 +36,10 @@ A small, beginner-friendly cricket assistant. Streamlit collects a question, a L
 
    Use an absolute path to the existing database. The app opens it read-only and does not copy or modify it.
    `OPENAI_MODEL` is optional and defaults to `gpt-6-luna` when omitted.
-   Set `DEEPEVAL_VALIDATION_ENABLED=true` to run optional answer-relevancy and
-   faithfulness checks after agent responses. DeepEval uses retrieved tool output
-   as context and adds a pass/review status to chat responses; it does not replace
-   or rewrite the answer.
+   Set `DEEPEVAL_VALIDATION_ENABLED=true` to run optional answer-relevancy,
+   faithfulness, hallucination, bias, and toxicity checks after agent responses.
+   DeepEval uses retrieved tool output as context and adds a pass/review status to
+   chat responses; it does not replace or rewrite the answer.
 
 4. Start the chat app:
 
@@ -93,5 +93,6 @@ pytest deepeval_tests
 ```
 
 The tests require `OPENAI_API_KEY` because DeepEval uses a judge model. They cover
-answer relevance and faithfulness against explicit cricket-data contexts.
+answer relevance, faithfulness, hallucination, bias, and toxicity against explicit
+cricket-data contexts.
 "# VPO_CricAI" 
